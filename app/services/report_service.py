@@ -27,7 +27,7 @@ def get_reference_data():
         connection.close()
 
 
-def get_reports(status_id=None, event_type_id=None, search_term=None, sort_order="newest"):
+def get_reports(status_id=None, event_type_id=None, region_id=None, search_term=None, sort_order="newest"):
     query = """
         SELECT o.OlayId, o.Baslik, b.BolgeAdi, ot.TurAdi, od.DurumAdi,
                o.Seviye, o.BaslangicTarihi, CONCAT(k.Ad, N' ', k.Soyad) AS Bildiren
@@ -45,6 +45,9 @@ def get_reports(status_id=None, event_type_id=None, search_term=None, sort_order
     if event_type_id:
         query += " AND o.OlayTuruId = ?"
         params.append(event_type_id)
+    if region_id:
+        query += " AND o.BolgeId = ?"
+        params.append(region_id)
     if search_term:
         query += " AND (o.Baslik LIKE ? OR b.BolgeAdi LIKE ? OR ot.TurAdi LIKE ?)"
         pattern = f"%{search_term}%"
@@ -98,11 +101,15 @@ def get_report_by_id(report_id):
         connection.close()
 
 
-def update_report(report_id, data):
+def update_report(report_id, data, changed_by_user_id):
     """Ihbar bilgilerini parametreli UPDATE sorgusuyla gunceller."""
     connection = get_db_connection()
     try:
         cursor = connection.cursor()
+        cursor.execute("SELECT OlayDurumuId FROM dbo.Olay WHERE OlayId = ?;", (report_id,))
+        current = cursor.fetchone()
+        if not current:
+            raise ReportNotFoundError()
         cursor.execute("""
             UPDATE dbo.Olay
             SET BolgeId = ?, OlayTuruId = ?, OlayDurumuId = ?, Baslik = ?,
@@ -112,8 +119,12 @@ def update_report(report_id, data):
             data["bolge_id"], data["olay_turu_id"], data["olay_durumu_id"],
             data["baslik"], data["aciklama"], data["adres"], data["seviye"], report_id,
         ))
-        if cursor.rowcount == 0:
-            raise ReportNotFoundError()
+        if current.OlayDurumuId != data["olay_durumu_id"]:
+            cursor.execute("""
+                INSERT INTO dbo.DurumGecmisi
+                    (OlayId, OncekiOlayDurumuId, YeniOlayDurumuId, DegistirenKullaniciId, Aciklama)
+                VALUES (?, ?, ?, ?, N'Yonetici tarafindan olay durumu guncellendi.');
+            """, (report_id, current.OlayDurumuId, data["olay_durumu_id"], changed_by_user_id))
         connection.commit()
     finally:
         connection.close()

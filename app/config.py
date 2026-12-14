@@ -19,3 +19,5 @@ class Config:
         f"DRIVER={{{DB_DRIVER}}};SERVER={DB_SERVER};DATABASE={DB_DATABASE};"
         f"Trusted_Connection={DB_TRUSTED_CONNECTION};TrustServerCertificate=yes;"
     )
+    SESSION_COOKIE_HTTPONLY = True
+    SESSION_COOKIE_SAMESITE = "Lax"

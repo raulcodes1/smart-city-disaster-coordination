@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Ekipler{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <p class="eyebrow text-danger">SAHA YÖNETİMİ</p>
+  <h1>Ekipler</h1>
+  <p class="text-secondary">Ekip durumunu güncelleyin ve ekipleri olaylara atayın.</p>
+</div>
+<article class="panel-card mt-4 p-0 overflow-hidden"><div class="table-responsive"><table class="table align-middle mb-0">
+  <thead><tr><th>Kod</th><th>Ekip</th><th>Durum</th><th>Uzmanlıklar</th><th>Telefon</th><th>Aktif üye</th><th class="text-end">İşlem</th></tr></thead>
+  <tbody>{% for team in teams %}<tr>
+    <td>{{ team.EkipKodu }}</td><td><strong>{{ team.EkipAdi }}</strong></td><td><span class="status-badge">{{ team.Durum|tr }}</span></td><td>{{ team.Uzmanliklar or '-' }}</td><td>{{ team.Telefon or '-' }}</td><td>{{ team.UyeSayisi }}</td>
+    <td class="text-end">{% if team.AktifMi and team.Durum == 'Musait' %}<button class="btn btn-sm btn-outline-primary" type="button" data-bs-toggle="collapse" data-bs-target="#event-{{ team.EkipId }}"><i class="bi bi-arrow-right-circle"></i> Olaya ata</button>{% elif team.AktifMi and team.Durum == 'Gorevde' %}<form method="post" class="d-inline" action="{{ url_for('admin.mark_team_available', team_id=team.EkipId) }}" onsubmit="return confirm('Ekip müsait yapılsın mı? Açık atamalar tamamlandı olarak işaretlenecektir.');"><button class="btn btn-sm btn-outline-success"><i class="bi bi-check2-circle"></i> Müsait yap</button></form>{% else %}<small class="text-secondary">İşlem yapılamaz</small>{% endif %}</td>
+  </tr>{% if team.AktifMi and team.Durum == 'Musait' %}<tr class="collapse" id="event-{{ team.EkipId }}"><td colspan="7" class="bg-light"><form class="row g-2 align-items-end p-2" method="post" action="{{ url_for('admin.assign_team_to_event', team_id=team.EkipId) }}"><div class="col-md-6"><label class="form-label">Atanacak olay</label><select class="form-select" name="olay_id" required><option value="">Olay seçin</option>{% for event in events %}<option value="{{ event.OlayId }}">#{{ event.OlayId }} — {{ event.Baslik }} ({{ event.BolgeAdi }} / {{ event.TurAdi }} / {{ event.DurumAdi|tr }})</option>{% endfor %}</select></div><div class="col-md-4"><label class="form-label">Atama notu</label><input class="form-control" name="notlar" maxlength="500" placeholder="İsteğe bağlı not"></div><div class="col-md-2"><button class="btn btn-emergency w-100" {% if not events %}disabled{% endif %}>Ata</button></div>{% if not events %}<div class="col-12"><small class="text-warning">Atanabilecek sonlanmamış olay bulunmuyor.</small></div>{% endif %}</form></td></tr>{% endif %}{% else %}<tr><td colspan="7" class="text-center text-secondary py-5">Ekip kaydı bulunamadı.</td></tr>{% endfor %}</tbody>
+</table></div></article>
+{% endblock %}

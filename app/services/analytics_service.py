@@ -47,14 +47,11 @@ def get_report_data():
         """)
         assignments = cursor.fetchall()
 
-        cursor.execute("SELECT OBJECT_ID(N'dbo.Ekipman', N'U') AS EkipmanTablosu;")
-        equipment_available = cursor.fetchone().EkipmanTablosu is not None
         return {
             "by_event_type": by_event_type,
             "by_region": by_region,
             "team_statuses": team_statuses,
             "assignments": assignments,
-            "equipment_available": equipment_available,
             "event_type_chart": {"labels": [row.TurAdi for row in by_event_type], "values": [row.OlaySayisi for row in by_event_type]},
             "region_chart": {"labels": [row.BolgeAdi for row in by_region], "values": [row.IhbarSayisi for row in by_region]},
         }

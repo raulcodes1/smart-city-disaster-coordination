@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Toplanma Alanları{% endblock %}
+{% block content %}
+<div class="page-heading d-flex flex-column flex-md-row align-items-md-end justify-content-between gap-3">
+  <div><p class="eyebrow text-danger mb-2">ALAN YÖNETİMİ</p><h1>Toplanma alanları</h1><p class="text-secondary mb-0">Toplanma alanlarını ekleyin, güncelleyin veya pasifleştirin.</p></div>
+  <button class="btn btn-emergency" data-bs-toggle="modal" data-bs-target="#newAreaModal"><i class="bi bi-plus-lg"></i> Yeni alan</button>
+</div>
+<article class="panel-card mt-4 p-0 overflow-hidden"><div class="table-responsive"><table class="table align-middle mb-0">
+  <thead><tr><th>Alan</th><th>Bölge</th><th>Adres</th><th>Kapasite</th><th>Koordinat</th><th>Durum</th><th class="text-end">İşlem</th></tr></thead>
+  <tbody>{% for area in areas %}<tr>
+    <td><strong>{{ area.AlanAdi }}</strong></td><td>{{ area.BolgeAdi }}</td><td>{{ area.Adres }}</td><td>{{ area.Kapasite }}</td><td>{{ area.Enlem if area.Enlem is not none else '-' }}, {{ area.Boylam if area.Boylam is not none else '-' }}</td><td>{{ 'Aktif' if area.AktifMi else 'Pasif' }}</td>
+    <td class="text-end"><button class="btn btn-sm btn-outline-secondary" type="button" data-bs-toggle="collapse" data-bs-target="#edit-{{ area.ToplanmaAlaniId }}"><i class="bi bi-pencil"></i></button>{% if area.AktifMi %}<form class="d-inline" method="post" action="{{ url_for('admin.deactivate_area', area_id=area.ToplanmaAlaniId) }}" onsubmit="return confirm('Bu alan pasif yapılacak. Devam edilsin mi?');"><button class="btn btn-sm btn-outline-danger" title="Pasif yap"><i class="bi bi-trash"></i></button></form>{% endif %}</td>
+  </tr><tr class="collapse" id="edit-{{ area.ToplanmaAlaniId }}"><td colspan="7" class="bg-light"><form method="post" class="row g-3 p-2" action="{{ url_for('admin.update_area', area_id=area.ToplanmaAlaniId) }}">{% include 'admin/_area_fields.html' %}<div class="col-12 text-end"><button class="btn btn-dark">Değişiklikleri kaydet</button></div></form></td></tr>{% else %}<tr><td colspan="7" class="text-center text-secondary py-5">Toplanma alanı kaydı bulunamadı.</td></tr>{% endfor %}</tbody>
+</table></div></article>
+<div class="modal fade" id="newAreaModal" tabindex="-1"><div class="modal-dialog modal-lg"><form method="post" class="modal-content" action="{{ url_for('admin.create_area') }}"><div class="modal-header"><h2 class="modal-title fs-5">Yeni toplanma alanı</h2><button class="btn-close" type="button" data-bs-dismiss="modal"></button></div><div class="modal-body row g-3">{% set area = none %}{% include 'admin/_area_fields.html' %}</div><div class="modal-footer"><button class="btn btn-light" type="button" data-bs-dismiss="modal">Vazgeç</button><button class="btn btn-emergency">Alanı kaydet</button></div></form></div></div>
+{% endblock %}

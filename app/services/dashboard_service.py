@@ -54,6 +54,8 @@ def get_dashboard_data():
             "counts": counts,
             "team_counts": team_counts,
             "recent_reports": recent_reports,
+            "event_type_summary": event_type_chart,
+            "region_summary": region_chart,
             "chart_labels": [row.TurAdi for row in event_type_chart],
             "chart_values": [row.OlaySayisi for row in event_type_chart],
             "region_labels": [row.BolgeAdi for row in region_chart],

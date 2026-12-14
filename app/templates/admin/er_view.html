@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block title %}Varlık-İlişki Görünümü{% endblock %}{% block content %}<div class="page-heading"><p class="eyebrow text-danger">VERİ MODELİ</p><h1>Varlık-ilişki görünümü</h1></div><article class="panel-card mt-4"><pre class="mb-0">Rol 1 --- N Kullanıcı 1 --- N Olay 1 --- N Durum Geçmişi
+Bölge 1 --- N Olay
+Bölge 1 --- N Toplanma Alanı
+Olay Türü 1 --- N Olay
+Olay Durumu 1 --- N Olay
+Olay N --- N Ekip (Müdahale Ataması)
+Ekip 1 --- N Ekip Üyesi
+Ekip N --- N Uzmanlık (Ekip Uzmanlığı)</pre></article>{% endblock %}
